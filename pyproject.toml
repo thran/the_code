@@ -1,26 +1,22 @@
-[tool.poetry]
-name = "the_code"
+[project]
+name = "the-code"
 version = "0.1.0"
 description = ""
-authors = ["Jiří Thran Řihák <exthran@gmail.com>"]
+authors = [{ name = "Jiří Thran Řihák", email = "exthran@gmail.com" }]
+requires-python = ">=3.14"
+dependencies = [
+    "icecream>=2.3.0",
+    "matplotlib>=3.11.2",
+    "munkres>=3.0.0",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "parse>=1.22.4",
+    "scipy>=1.18.1",
+    "tqdm>=4.70.1",
+]
 
-[tool.poetry.dependencies]
-python = "^3.10,<3.11"
-tqdm = "^4.62.3"
-pandas = "^1.3.4"
-numpy = "^1.21.4"
-icecream = "^2.1.1"
-munkres = "^1.1.4"
-scipy = "^1.7.3"
-parse = "^1.19.0"
-networkx = "^2.8.8"
-matplotlib = "^3.8.2"
-
-[tool.poetry.dev-dependencies]
-
-[tool.poetry.group.dev.dependencies]
-black = "^23.11.0"
-
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+[dependency-groups]
+dev = [
+    "black>=26.10.1",
+]
