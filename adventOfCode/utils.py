@@ -80,16 +80,13 @@ class Search(abc.ABC):
         return self
 
     @abc.abstractmethod
-    def init_queue(self, init_states):
-        ...
+    def init_queue(self, init_states): ...
 
     @abc.abstractmethod
-    def pop_state(self):
-        ...
+    def pop_state(self): ...
 
     @abc.abstractmethod
-    def add_state(self, state):
-        ...
+    def add_state(self, state): ...
 
     def run(self):
         while self.states_to_visit:
@@ -101,13 +98,12 @@ class Search(abc.ABC):
             self.on_state_visit(state)
             self.visited_states.add(self.get_state_hash(state))
             for new_state in self.next_states(state):
-                if new_state in self.visited_states:
+                if self.get_state_hash(new_state) in self.visited_states:
                     continue
                 self.add_state(new_state)
 
     @abc.abstractmethod
-    def next_states(self, state):
-        ...
+    def next_states(self, state): ...
 
     def on_state_visit(self, state):
         pass
@@ -161,5 +157,4 @@ class SearchAll(DFS, abc.ABC):
                 self.add_state(new_state)
 
     @abc.abstractmethod
-    def on_found(self, state):
-        ...
+    def on_found(self, state): ...
