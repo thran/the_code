@@ -19,4 +19,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "black>=26.10.1",
+    "line-profiler>=5.1.0",
 ]
