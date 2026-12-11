@@ -2,7 +2,7 @@ from itertools import count
 from math import prod
 
 from core import AdventOfCode
-from adventOfCode.utils import array, SmartArray, BFS
+from adventOfCode.utils import array, SmartArray, BFS, PrioritySearch
 
 
 class Level(AdventOfCode):
@@ -86,97 +86,43 @@ class Level(AdventOfCode):
                         distances[new_position] = distance
             current = next
 
-        class RobotSolve(BFS):
-            def __init__(self, shelters, init_states, max_length=None):
+        class RobotSolve(PrioritySearch):
+            def __init__(self, shelters, init_states):
                 super().__init__(init_states)
                 self.shelters = shelters
-                self.max_length = max_length
                 self.solution = None
                 return
 
             def get_state_hash(self, state):
-                positions, instructions = state
+                min_solution, positions, instructions = state
                 return positions
 
             def next_states(self, state):
-                positions, instructions = state
+                min_solution, positions, instructions = state
                 for delta in maze.direct_neighbors_deltas:
                     new_positions = []
                     for position in positions:
                         new_position = maze.change_position(position, delta)
                         new_positions.append(position if maze[new_position] else new_position)
-                    if self.max_length is not None and any(
-                        distances[position] + instructions > self.max_length for position in new_positions
-                    ):
-                        continue
-                    yield tuple(new_positions), instructions + 1
+                    yield instructions + 1 + max(distances[p] for p in new_positions), tuple(
+                        new_positions
+                    ), instructions + 1
 
             def end_condition(self, state) -> bool:
-                positions, instructions = state
+                min_solution, positions, instructions = state
                 in_shelters = all(position in shelters for position in positions)
                 if in_shelters:
                     self.solution = instructions
                 return in_shelters
 
-        if len(robots) > 2:
-            for max_length in count(max(distances[r] for r in robots)):
-                solver = RobotSolve(shelters, [(tuple(robots), 0)], max_length)
-                solver.run()
-                if solver.solution:
-                    return solver.solution
-        else:
-            solver = RobotSolve(shelters, [(tuple(robots), 0)])
-            solver.run()
-            return solver.solution
-
-    def solve_group2(self, maze: SmartArray, robots, shelters):
-
-        class RobotSolve(BFS):
-            def __init__(self, shelters, init_states, max_length):
-                super().__init__(init_states)
-                self.shelters = shelters
-                self.max_length = max_length
-                self.solutions = set()
-                return
-
-            def get_state_hash(self, state):
-                position, instructions = state
-                return position, len(instructions)
-
-            def next_states(self, state):
-                position, instructions = state
-                for delta in maze.direct_neighbors_deltas:
-                    new_position = maze.change_position(position, delta)
-                    new_position = position if maze[new_position] else new_position
-                    yield new_position, tuple(instructions + (delta,))
-
-            def end_condition(self, state) -> bool:
-                position, instructions = state
-                if position in shelters:
-                    self.solutions.add(instructions)
-                return len(instructions) > self.max_length
-
-        def check_solution(position, instructions):
-            for delta in instructions:
-                new_position = maze.change_position(position, delta)
-                position = position if maze[new_position] else new_position
-            print(position in shelters)
-            return position in shelters
-
-        maze.print_grid()
-        for length in count(1):
-            solver = RobotSolve(shelters, [(robots[0], ())], length)
-            solver.run()
-            print(length, len(solver.solutions))
-            for instructions in solver.solutions:
-                if all(check_solution(robot, instructions) for robot in robots):
-                    return len(instructions)
+        solver = RobotSolve(shelters, [(0, tuple(robots), 0)])
+        solver.run()
+        return solver.solution
 
     def part_two(self, mazes) -> int:
         solutions = []
         for maze, robots, shelters in mazes:
             solutions.append(self.solve_group(maze, robots, shelters))
-            # solutions.append(self.solve_group2(maze, robots, shelters))
 
         return prod(solutions)
 
